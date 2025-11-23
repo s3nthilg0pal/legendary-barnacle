@@ -1,0 +1,147 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const categoriesEntry = await getEntry('sections', 'categories');
+  const categories = categoriesEntry.data.categories || [];
+  
+  return categories.map(cat => {
+    const slug = cat.name.toLowerCase().replace(/&/g, 'and').replace(/\s+/g, '-').replace(/[^\w\-]+/g, '');
+    return {
+      params: { slug },
+      props: { categoryName: cat.name }
+    };
+  });
+}
+
+const { categoryName } = Astro.props;
+const deals = await getCollection('deals');
+const filteredDeals = deals.filter(deal => deal.data.category === categoryName);
+---
+
+<Layout title={`${categoryName} Deals - BoxingDayDeal.co.nz`}>
+  <div class="container" style="padding: 2rem 1rem;">
+    <a href="/" style="display: inline-block; margin-bottom: 1rem;">&larr; Back to Home</a>
+    <h1>{categoryName} Deals</h1>
+    
+    {filteredDeals.length === 0 ? (
+      <p>No deals found in this category yet. Check back soon!</p>
+    ) : (
+      <div class="deals-grid">
+        {filteredDeals.map((deal) => (
+            <article class="deal-card">
+                <div class="deal-image">
+                    <img src={deal.data.image} alt={deal.data.title} loading="lazy" />
+                    <span class="discount-badge">{deal.data.discount}</span>
+                </div>
+                <div class="deal-content">
+                    <span class="category-tag">{deal.data.category}</span>
+                    <h3>{deal.data.title}</h3>
+                    <p class="retailer">at {deal.data.retailer}</p>
+                    <p class="description">{deal.data.description}</p>
+                    <a href={deal.data.link} target="_blank" rel="noopener noreferrer" class="btn btn-block">View Deal</a>
+                </div>
+            </article>
+        ))}
+      </div>
+    )}
+  </div>
+</Layout>
+
+<style>
+	.deals-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--spacing-md);
+        margin-top: 2rem;
+	}
+
+	@media (min-width: 640px) {
+		.deals-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.deals-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.deal-card {
+		background: white;
+		border-radius: 8px;
+		overflow: hidden;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+		transition: transform 0.2s;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.deal-card:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+	}
+
+	.deal-image {
+		position: relative;
+		height: 200px;
+		background: #eee;
+	}
+
+	.deal-image img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.discount-badge {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		background: var(--color-primary);
+		color: white;
+		padding: 4px 8px;
+		border-radius: 4px;
+		font-weight: bold;
+		font-size: 0.9rem;
+	}
+
+	.deal-content {
+		padding: var(--spacing-md);
+		flex-grow: 1;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.category-tag {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		color: #888;
+		letter-spacing: 1px;
+		margin-bottom: 4px;
+	}
+
+	.deal-content h3 {
+		margin: 0 0 4px 0;
+		font-size: 1.2rem;
+	}
+
+	.retailer {
+		color: #666;
+		font-size: 0.9rem;
+		margin-bottom: var(--spacing-sm);
+	}
+
+	.description {
+		font-size: 0.95rem;
+		margin-bottom: var(--spacing-md);
+		flex-grow: 1;
+	}
+
+	.btn-block {
+		display: block;
+		text-align: center;
+	}
+</style>

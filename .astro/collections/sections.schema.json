@@ -1,0 +1,142 @@
+{
+  "$ref": "#/definitions/sections",
+  "definitions": {
+    "sections": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "highlightText": {
+          "type": "string"
+        },
+        "ctaText": {
+          "type": "string"
+        },
+        "ctaLink": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "question",
+              "answer"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "copyrightText": {
+          "type": "string"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "nameLabel": {
+              "type": "string"
+            },
+            "emailLabel": {
+              "type": "string"
+            },
+            "messageLabel": {
+              "type": "string"
+            },
+            "submitButtonText": {
+              "type": "string"
+            },
+            "successMessage": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "nameLabel",
+            "emailLabel",
+            "messageLabel",
+            "submitButtonText",
+            "successMessage"
+          ],
+          "additionalProperties": false
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

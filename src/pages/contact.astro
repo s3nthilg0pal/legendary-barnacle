@@ -1,0 +1,121 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEntry } from 'astro:content';
+
+const contact = await getEntry('sections', 'contact');
+const { Content } = await contact.render();
+---
+
+<Layout title={`${contact.data.title} - BoxingDayDeal.co.nz`}>
+  <div class="container page-container">
+    <a href="/" class="back-link">&larr; Back to Home</a>
+    
+    <div class="contact-wrapper">
+      <div class="contact-content">
+        <h1>{contact.data.title}</h1>
+        <p class="subtitle">{contact.data.subtitle}</p>
+        <div class="markdown-body">
+          <Content />
+        </div>
+      </div>
+
+      <div class="contact-form-container">
+        <form class="contact-form" action={contact.data.form?.action || "#"} method="POST" data-netlify="true" name="contact">
+          <div class="form-group">
+            <label for="name">{contact.data.form?.nameLabel}</label>
+            <input type="text" id="name" name="name" required />
+          </div>
+          
+          <div class="form-group">
+            <label for="email">{contact.data.form?.emailLabel}</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          
+          <div class="form-group">
+            <label for="message">{contact.data.form?.messageLabel}</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-block">{contact.data.form?.submitButtonText}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page-container {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: var(--color-secondary);
+    font-weight: 600;
+  }
+
+  .contact-wrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  @media (min-width: 768px) {
+    .contact-wrapper {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 1rem;
+  }
+
+  .markdown-body {
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .contact-form-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .btn-block {
+    width: 100%;
+    font-size: 1.1rem;
+  }
+</style>

@@ -1,0 +1,587 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+// Fetch content
+const hero = await getEntry('sections', 'hero');
+const howItWorks = await getEntry('sections', 'how-it-works');
+const categories = await getEntry('sections', 'categories');
+const faq = await getEntry('sections', 'faq');
+const footer = await getEntry('sections', 'footer');
+const deals = await getCollection('deals');
+
+// Helper to render markdown content
+const { Content: HeroContent } = await hero.render();
+const { Content: CategoriesContent } = await categories.render();
+const { Content: HowItWorksContent } = await howItWorks.render();
+const { Content: FaqContent } = await faq.render();
+const { Content: FooterContent } = await footer.render();
+---
+
+<Layout title="BoxingDayDeal.co.nz - Best NZ Deals">
+	<!-- Header -->
+	<header class="site-header">
+		<div class="container header-inner">
+			<div class="logo">Boxing day deals</div>
+			<nav class="main-nav">
+				<button id="menu-toggle" aria-label="Toggle menu">☰</button>
+				<ul id="nav-links">
+					<li><a href="#deals">Deals</a></li>
+					<li><a href="#categories">Categories</a></li>
+					<li><a href="#how-it-works">How it works</a></li>
+					<li><a href="#faq">FAQ</a></li>
+				</ul>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+		<!-- Hero Section -->
+		<section class="hero">
+			<div class="container">
+				<h1>{hero.data.title}</h1>
+				<p class="subtitle">{hero.data.subtitle}</p>
+				<div class="hero-body">
+					<HeroContent />
+				</div>
+				{hero.data.ctaText && (
+					<a href={hero.data.ctaLink} class="btn btn-large" id="hero-cta">{hero.data.ctaText}</a>
+				)}
+			</div>
+		</section>
+
+		<!-- Countdown / Highlight Strip -->
+		{hero.data.highlightText && (
+			<div class="highlight-strip">
+				<div class="container">
+					<p set:html={hero.data.highlightText} />
+				</div>
+			</div>
+		)}
+
+		<!-- Deals Section -->
+		<section id="deals" class="section">
+			<div class="container">
+				<h2 class="section-title">Top Deals</h2>
+				<div id="deals-locked-message" style="display: none; text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 8px; margin-bottom: 2rem;">
+					<h3 style="margin-top: 0;">🔒 Deals are currently locked</h3>
+					<p>Come back on Boxing Day to see the exclusive bargains!</p>
+				</div>
+				<div class="deals-grid" id="deals-grid">
+					{deals.map((deal) => (
+						<article class="deal-card">
+							<div class="deal-image">
+								<img src={deal.data.image} alt={deal.data.title} loading="lazy" />
+								<span class="discount-badge">{deal.data.discount}</span>
+							</div>
+							<div class="deal-content">
+								<span class="category-tag">{deal.data.category}</span>
+								<h3>{deal.data.title}</h3>
+								<p class="retailer">at {deal.data.retailer}</p>
+								<p class="description">{deal.data.description}</p>
+								<a href={deal.data.link} target="_blank" rel="noopener noreferrer" class="btn btn-block">View Deal</a>
+							</div>
+						</article>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- Categories Section -->
+		<section id="categories" class="section bg-light">
+			<div class="container">
+				<h2 class="section-title">{categories.data.title}</h2>
+				<div class="categories-grid">
+					{categories.data.categories?.map((cat) => (
+						<a href={cat.link} class="category-card">
+							<div class="category-image">
+								<img src={cat.image} alt={cat.name} loading="lazy" />
+							</div>
+							<div class="category-name">
+								<h3>{cat.name}</h3>
+							</div>
+						</a>
+					))}
+				</div>
+				<div class="section-body" style="text-align: center; margin-top: 2rem;">
+					<CategoriesContent />
+				</div>
+			</div>
+		</section>
+
+		<!-- How It Works Section -->
+		<section id="how-it-works" class="section">
+			<div class="container">
+				<h2 class="section-title">{howItWorks.data.title}</h2>
+				<div class="steps-grid">
+					{howItWorks.data.steps.map((step, index) => (
+						<div class="step-card">
+							<div class="step-number">{index + 1}</div>
+							<h3>{step.title}</h3>
+							<p>{step.description}</p>
+						</div>
+					))}
+				</div>
+				<div class="section-body">
+					<HowItWorksContent />
+				</div>
+			</div>
+		</section>
+
+		<!-- FAQ Section -->
+		<section id="faq" class="section">
+			<div class="container">
+				<h2 class="section-title">{faq.data.title}</h2>
+				<div class="faq-list">
+					{faq.data.questions.map((item) => (
+						<details class="faq-item">
+							<summary>{item.question}</summary>
+							<p>{item.answer}</p>
+						</details>
+					))}
+				</div>
+				<div class="section-body">
+					<FaqContent />
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<!-- Footer -->
+	<footer class="site-footer">
+		<div class="container">
+			<div class="footer-content">
+				<FooterContent />
+			</div>
+			<div class="footer-links">
+				{footer.data.links.map((link) => (
+					<a href={link.url}>{link.text}</a>
+				))}
+			</div>
+			<p class="copyright">{footer.data.copyrightText}</p>
+		</div>
+	</footer>
+
+	<script>
+		// Simple mobile menu toggle
+		const menuToggle = document.getElementById('menu-toggle');
+		const navLinks = document.getElementById('nav-links');
+
+		menuToggle?.addEventListener('click', () => {
+			navLinks?.classList.toggle('active');
+		});
+
+		// Countdown Logic for Hero CTA
+		const ctaButton = document.getElementById('hero-cta');
+		const dealsGrid = document.getElementById('deals-grid');
+		const lockedMessage = document.getElementById('deals-locked-message');
+
+		if (ctaButton) {
+			const btn = ctaButton; // Narrow type for closure
+			const originalText = btn.innerText;
+			
+			function updateCountdown() {
+				const now = new Date();
+				const currentYear = now.getFullYear();
+				// Target: December 26th (Month is 0-indexed, so 11 is Dec)
+				let targetDate = new Date(currentYear, 11, 26, 0, 0, 0);
+
+				const isBoxingDay = now.getMonth() === 11 && now.getDate() === 26;
+
+				// If today is Dec 26, enable the button and show deals
+				if (isBoxingDay) {
+					btn.innerText = originalText;
+					btn.classList.remove('disabled');
+					btn.style.pointerEvents = 'auto';
+					btn.style.opacity = '1';
+					
+					if (dealsGrid) dealsGrid.style.display = 'grid';
+					if (lockedMessage) lockedMessage.style.display = 'none';
+					return;
+				}
+
+				// Not Boxing Day - Hide deals and show message
+				if (dealsGrid) dealsGrid.style.display = 'none';
+				if (lockedMessage) lockedMessage.style.display = 'block';
+
+				// If we are past Dec 26 this year, target next year
+				if (now > targetDate) {
+					targetDate = new Date(currentYear + 1, 11, 26, 0, 0, 0);
+				}
+
+				const diff = targetDate.getTime() - now.getTime();
+				
+				// Calculate days, hours, minutes, seconds
+				const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+				const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+				const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+				const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+				btn.innerText = `Starts in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+				btn.classList.add('disabled');
+				btn.style.pointerEvents = 'none';
+				btn.style.opacity = '0.7';
+				btn.style.cursor = 'not-allowed';
+			}
+
+			// Update every second
+			setInterval(updateCountdown, 1000);
+			updateCountdown(); // Initial call
+		}
+	</script>
+</Layout>
+
+<style>
+	/* Header */
+	.site-header {
+		background: var(--color-white);
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		padding: var(--spacing-sm) 0;
+	}
+
+	.header-inner {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.logo {
+		font-weight: 800;
+		font-size: 1.2rem;
+		color: var(--color-primary);
+	}
+
+	.main-nav ul {
+		display: none;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: white;
+		flex-direction: column;
+		border-bottom: 1px solid #eee;
+	}
+
+	.main-nav ul.active {
+		display: flex;
+	}
+
+	.main-nav li a {
+		display: block;
+		padding: 1rem;
+		color: var(--color-secondary);
+		border-top: 1px solid #f0f0f0;
+	}
+
+	#menu-toggle {
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+	}
+
+	@media (min-width: 768px) {
+		#menu-toggle {
+			display: none;
+		}
+		.main-nav ul {
+			display: flex;
+			position: static;
+			flex-direction: row;
+			background: none;
+			border: none;
+		}
+		.main-nav li a {
+			padding: 0.5rem 1rem;
+			border: none;
+		}
+	}
+
+	/* Hero */
+	.hero {
+		text-align: center;
+		padding: var(--spacing-xl) 0;
+		background: linear-gradient(to bottom, #fff, var(--color-background));
+	}
+
+	.hero h1 {
+		font-size: 2.5rem;
+		font-weight: 800;
+		margin-bottom: var(--spacing-sm);
+	}
+
+	.subtitle {
+		font-size: 1.2rem;
+		color: #666;
+		max-width: 600px;
+		margin: 0 auto var(--spacing-md);
+	}
+
+	.hero-body {
+		max-width: 700px;
+		margin: 0 auto var(--spacing-lg);
+	}
+
+	.btn-large {
+		font-size: 1.2rem;
+		padding: 1rem 2rem;
+	}
+
+	/* Highlight Strip */
+	.highlight-strip {
+		background: var(--color-secondary);
+		color: white;
+		text-align: center;
+		padding: var(--spacing-sm) 0;
+	}
+	.highlight-strip p { margin: 0; }
+
+	/* Sections */
+	.section {
+		padding: var(--spacing-xl) 0;
+	}
+
+	.section-title {
+		text-align: center;
+		font-size: 2rem;
+		margin-bottom: var(--spacing-lg);
+	}
+
+	.bg-light {
+		background: white;
+	}
+
+	/* Deals Grid */
+	.deals-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--spacing-md);
+	}
+
+	@media (min-width: 640px) {
+		.deals-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.deals-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.deal-card {
+		background: white;
+		border-radius: 8px;
+		overflow: hidden;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+		transition: transform 0.2s;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.deal-card:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+	}
+
+	.deal-image {
+		position: relative;
+		height: 200px;
+		background: #eee;
+	}
+
+	.deal-image img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.discount-badge {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		background: var(--color-primary);
+		color: white;
+		padding: 4px 8px;
+		border-radius: 4px;
+		font-weight: bold;
+		font-size: 0.9rem;
+	}
+
+	.deal-content {
+		padding: var(--spacing-md);
+		flex-grow: 1;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.category-tag {
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		color: #888;
+		letter-spacing: 1px;
+		margin-bottom: 4px;
+	}
+
+	.deal-content h3 {
+		margin: 0 0 4px 0;
+		font-size: 1.2rem;
+	}
+
+	.retailer {
+		color: #666;
+		font-size: 0.9rem;
+		margin-bottom: var(--spacing-sm);
+	}
+
+	.description {
+		font-size: 0.95rem;
+		margin-bottom: var(--spacing-md);
+		flex-grow: 1;
+	}
+
+	.btn-block {
+		display: block;
+		text-align: center;
+	}
+
+	/* Categories */
+	.categories-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: var(--spacing-md);
+	}
+
+	@media (min-width: 768px) {
+		.categories-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.category-card {
+		display: block;
+		background: white;
+		border-radius: 8px;
+		overflow: hidden;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		transition: transform 0.2s;
+		color: inherit;
+	}
+
+	.category-card:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+		text-decoration: none;
+	}
+
+	.category-image {
+		height: 150px;
+		background: #eee;
+	}
+
+	.category-image img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.category-name {
+		padding: var(--spacing-md);
+		text-align: center;
+	}
+
+	.category-name h3 {
+		margin: 0;
+		font-size: 1.1rem;
+		color: var(--color-secondary);
+	}
+
+	/* How It Works */
+	.steps-grid {
+		display: grid;
+		gap: var(--spacing-lg);
+		text-align: center;
+	}
+
+	@media (min-width: 768px) {
+		.steps-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.step-number {
+		background: var(--color-secondary);
+		color: white;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: bold;
+		margin: 0 auto var(--spacing-sm);
+	}
+
+	/* FAQ */
+	.faq-list {
+		max-width: 800px;
+		margin: 0 auto;
+	}
+
+	.faq-item {
+		background: white;
+		border-radius: 8px;
+		margin-bottom: var(--spacing-sm);
+		padding: var(--spacing-md);
+		box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+	}
+
+	.faq-item summary {
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none; /* Hide default triangle in some browsers */
+	}
+	
+	.faq-item summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.faq-item p {
+		margin-top: var(--spacing-sm);
+		margin-bottom: 0;
+		color: #555;
+	}
+
+	/* Footer */
+	.site-footer {
+		background: var(--color-secondary);
+		color: white;
+		padding: var(--spacing-xl) 0;
+		text-align: center;
+	}
+
+	.footer-links {
+		margin: var(--spacing-md) 0;
+	}
+
+	.footer-links a {
+		color: #ccc;
+		margin: 0 var(--spacing-sm);
+	}
+
+	.footer-links a:hover {
+		color: white;
+	}
+
+	.copyright {
+		color: #888;
+		font-size: 0.9rem;
+	}
+</style>
